@@ -1,1 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Net Day Planner (desktop)</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f7f9;--card:#fff;--tx:#12222e;--mu:#5b6b78;--ac:#0b6e99;--bd:#d5dee5;--ok:#1a7f4b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a22;--card:#16262f;--tx:#e6eef3;--mu:#93a6b3;--ac:#4fb6e0;--bd:#2a3f4b;--ok:#4cc38a}}
+:root[data-theme="dark"]{--bg:#0e1a22;--card:#16262f;--tx:#e6eef3;--mu:#93a6b3;--ac:#4fb6e0;--bd:#2a3f4b;--ok:#4cc38a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:24px;display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 440px;align-items:start}h1,.sub{grid-column:1/-1}.grid{grid-template-columns:repeat(3,1fr)}.big{font-size:5rem}}
+h1{margin:0;font-size:1.5rem}.sub{margin:-8px 0 0;color:var(--mu);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:.8rem;color:var(--mu);margin-bottom:4px}
+input,select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:1rem}
+.full{grid-column:1/-1}
+.chk{display:flex;gap:8px;align-items:center}.chk input{width:auto}.chk label{margin:0;color:var(--tx)}
+h2{margin:16px 0 8px;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}h2:first-child{margin-top:0}
+.big{font-size:3.6rem;font-weight:700;color:var(--ac);line-height:1}
+.rng{color:var(--mu);margin:4px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td{padding:5px 0;border-top:1px solid var(--bd)}td:last-child{text-align:right;font-weight:600}
+.note{margin-top:12px;padding:10px;border-radius:8px;background:var(--bg);font-size:.88rem}
+.out{position:sticky;top:8px}
+.seg{height:100%}.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.8rem;color:var(--mu)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.tlb{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--bd)}.tlt{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mu);margin-top:4px}
+</style></head><body><main>
+<h1 style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span>⚓ Net Day Planner</span><select id="lang" style="width:auto;font-size:.9rem"><option value="en">English</option><option value="no">Norsk</option></select></h1>
+<p class="sub">Estimates how many nets you can clean in one day. Calibrate "base minutes" to your own crew for best accuracy.</p>
+
+<section class="card">
+<h2>Trip</h2><div class="grid">
+<div><label>Sailing time one way (min)</label><input id="sail" type="number" value="45" min="0"></div>
+<div><label>Departure time</label><input id="start" type="time" value="07:00"></div>
+<div><label>Sunrise (cleaning can start)</label><input id="sun" type="time" value="08:00"></div>
+<div><label>Getting dark at</label><input id="dark" type="time" value="17:30"></div>
+<div><label>Crew on net work</label><input id="crew" type="number" value="2" min="1" max="8"></div>
+<div><label>Normal hours start</label><input id="ns" type="time" value="07:00"></div>
+<div><label>Normal hours end</label><input id="ne" type="time" value="19:00"></div>
+<div class="full"><label>Overtime allowed after normal hours (min). If dark falls before normal end: only 1 extra net</label><input id="ot" type="number" value="0" min="0"></div>
+</div>
+<h2>Job</h2><div class="grid">
+<div><label>Net type</label><select id="type"><option value="1">Nylon (standard)</option><option value="1">HDPE</option><option value="1.15">Polyester</option><option value="1.3">Dyneema / HMPE</option><option value="1.2">Copper-coated</option><option value="1.35">With lice skirt / snorkel</option></select></div>
+<div><label>Ring type / size</label><select id="ring"><option value="r90">Round, 90 m circumference</option><option value="r120">Round, 120 m circumference</option><option value="r160">Round, 160 m circumference</option><option value="r200" selected>Round, 200 m circumference</option><option value="s2525">Square 25 × 25 m</option><option value="s2550">Rectangle 25 × 50 m</option><option value="oct120">Octagon (equiv. 120 m round)</option></select></div>
+<div><label>Side depth, where sides meet bottom (m)</label><input id="dside" type="number" value="19" min="1"></div>
+<div><label>Total net depth (m)</label><input id="dtot" type="number" value="33" min="1"></div>
+<div class="full chk"><input id="bot" type="checkbox" checked><label for="bot">Clean the bottom (cone) too</label></div>
+<div><label>Growth category (0–5 or X)</label><select id="growth"><option value="0">0 – None / clean</option><option value="1" selected>1 – Light</option><option value="2">2 – Moderate</option><option value="3">3 – Heavy</option><option value="4">4 – Very heavy</option><option value="5">5 – Extremely heavy</option><option value="6">X – Complete overgrowth (very rare)</option></select></div>
+<div><label>Net condition</label><select id="loose"><option value="1" selected>Tight / good</option><option value="1.2">Not very tight</option><option value="1.5">Loose</option><option value="1.9">Very loose</option></select></div>
+<div><label>Cleaner fish in the net</label><select id="cf"><option value="1">None</option><option value="1.25">Some</option><option value="1.55">Many</option></select></div>
+<div><label>Other extra difficulty (×, 1 = none)</label><input id="xd" type="number" value="1" min="0.5" step="0.1"></div>
+<div><label>Nets available at site</label><input id="total" type="number" value="12" min="1"></div>
+<div><label>Of which empty (no fish)</label><input id="empty" type="number" value="2" min="0"></div>
+<div><label>Of which dried nets (≈ half size)</label><input id="dried" type="number" value="0" min="0"></div>
+<div><label>Weather / current</label><select id="wx"><option value="1">Calm</option><option value="1.2">Moderate</option><option value="1.5">Rough / strong current</option><option value="stop">Too rough to work (no cleaning)</option></select></div>
+<div><label>Weather turns bad at (cleaners taken aboard)</label><input id="bad" type="time"></div>
+<div><label>Changeover between nets (min)</label><input id="co" type="number" value="22" min="0"></div>
+<div><label>Setup (first net) + packing, once per day (min)</label><input id="setup" type="number" value="30" min="0"></div>
+<div><label>Breaks (min). Crew of 2: 30, crew of 3+: 0 (taken while others work)</label><input id="brk" type="number" value="30" min="0"></div>
+<div><label>Other delays (min)</label><input id="oth" type="number" value="0" min="0"></div>
+<div><label>Boat + equipment disinfection, min (min time)</label><input id="dmin" type="number" value="60" min="0"></div>
+<div><label>Disinfection multiplier at category 5</label><input id="dmax" type="number" value="3" min="1" step="0.5"></div>
+<div class="full chk"><input id="hyg" type="checkbox"><label for="hyg">Hygiene control needed (+2 h)</label></div>
+<details class="full"><summary>Calibration (advanced)</summary>
+<h2>Minutes per net by ring (clean nylon / HDPE, 2 crew, default depths 19/33 m)</h2><div class="grid"><div><label>Round, 90 m circumference</label><input id="rb_r90" type="number" value="45" min="1"></div><div><label>Round, 120 m circumference</label><input id="rb_r120" type="number" value="60" min="1"></div><div><label>Round, 160 m circumference</label><input id="rb_r160" type="number" value="80" min="1"></div><div><label>Round, 200 m circumference</label><input id="rb_r200" type="number" value="90" min="1"></div><div><label>Square 25 × 25 m</label><input id="rb_s2525" type="number" value="48" min="1"></div><div><label>Rectangle 25 × 50 m</label><input id="rb_s2550" type="number" value="70" min="1"></div><div><label>Octagon (equiv. 120 m round)</label><input id="rb_oct120" type="number" value="59" min="1"></div></div>
+<h2>Growth multiplier by category</h2><div class="grid"><div><label>0 – None / clean</label><input id="g0" type="number" value="1.0" min="0.1" step="0.05"></div><div><label>1 – Light</label><input id="g1" type="number" value="1.0" min="0.1" step="0.05"></div><div><label>2 – Moderate</label><input id="g2" type="number" value="1" min="0.1" step="0.05"></div><div><label>3 – Heavy</label><input id="g3" type="number" value="1.33" min="0.1" step="0.05"></div><div><label>4 – Very heavy</label><input id="g4" type="number" value="1.9" min="0.1" step="0.05"></div><div><label>5 – Extremely heavy</label><input id="g5" type="number" value="2.25" min="0.1" step="0.05"></div><div><label>X – Complete overgrowth (very rare)</label><input id="g6" type="number" value="3.3" min="0.1" step="0.05"></div><div><label>X minimum time per net, 200 m ring (min)</label><input id="xmin200" type="number" value="300" min="0"></div><div><label>X minimum time per net, 120 m ring (min)</label><input id="xmin120" type="number" value="240" min="0"></div><div><label>Real net area of a 200 m ring at default depths (m²)</label><input id="area200" type="number" value="6500" min="1"></div></div></details>
+</div></section>
+
+<section class="card out">
+<h2>Most likely nets today</h2>
+<div class="big" id="r">–</div><div class="rng" id="rng"></div>
+<div class="rng" id="m2" style="margin-top:-8px;font-weight:600;color:var(--tx)"></div>
+<table>
+<tr><td>Working time available</td><td id="avail"></td></tr>
+<tr><td>Minutes per net (work + changeover)</td><td id="pn"></td></tr>
+<tr><td>Net area (approx.)</td><td id="area"></td></tr>
+<tr><td>Done: normal / dried / empty</td><td id="em"></td></tr>
+<tr><td>Finish time</td><td id="fin"></td></tr>
+<tr><td>Overtime used</td><td id="otu"></td></tr>
+<tr><td>Without any overtime</td><td id="n0"></td></tr>
+<tr><td>Boat/equipment disinfection</td><td id="dis"></td></tr>
+<tr><td>Limited by</td><td id="lim"></td></tr>
+</table>
+<div id="tl"></div>
+<div class="note" id="note"></div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id),v=id=>parseFloat($(id).value)||0;
+const tm=s=>{const[a,b]=s.split(":").map(Number);return a*60+b};
+const hm=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+(LANG==="no"?"t ":"h ")+String(m%60).padStart(2,"0")+(LANG==="no"?" min":"m")};
+const RING={r90:["r",90],r120:["r",120],r160:["r",160],r200:["r",200],s2525:["s",25,25],s2550:["s",25,50],oct120:["o",120]};
+const ringArea=(id,ds,dt,bot)=>{const g=RING[id],h=Math.max(0,dt-ds);let p,cone;if(g[0]==="r"){p=g[1];const r=p/(2*Math.PI);cone=Math.PI*r*Math.sqrt(r*r+h*h)}else if(g[0]==="s"){const a=g[1],b=g[2];p=2*(a+b);cone=a*Math.sqrt((b/2)**2+h*h)+b*Math.sqrt((a/2)**2+h*h)}else{p=g[1];const a=p/8,rho=a*(1+Math.SQRT2)/2;cone=0.5*p*Math.sqrt(rho*rho+h*h)}return p*ds+(bot?cone:0)}; // vertical sides + conical/pyramid bottom
+let LANG="en";
+const NO={"Estimates how many nets you can clean in one day. Calibrate \"base minutes\" to your own crew for best accuracy.": "Beregner hvor mange nøter dere rekker å vaske på én dag. Juster «grunntid» til ditt eget mannskap for best nøyaktighet.", "Trip": "Tur", "Sailing time one way (min)": "Seilingstid én vei (min)", "Departure time": "Avreisetid", "Sunrise (cleaning can start)": "Soloppgang (vask kan starte)", "Getting dark at": "Det blir mørkt kl.", "Crew on net work": "Mannskap på notvask", "Normal hours start": "Normal arbeidstid start", "Normal hours end": "Normal arbeidstid slutt", "Overtime allowed after normal hours (min). If dark falls before normal end: only 1 extra net": "Overtid tillatt etter normal arbeidstid (min). Hvis det blir mørkt før normal arbeidstid slutter: bare 1 ekstra not", "Job": "Jobb", "Net type": "Nottype", "Copper-coated": "Kobberbelagt", "With lice skirt / snorkel": "Med luseskjørt / snorkel", "Growth category (0–5 or X)": "Begroingskategori (0–5 eller X)", "0 – None / clean": "0 – Ingen / ren", "1 – Light": "1 – Lett", "2 – Moderate": "2 – Moderat", "3 – Heavy": "3 – Tung", "4 – Very heavy": "4 – Veldig tung", "5 – Extremely heavy": "5 – Ekstremt tung", "Net condition": "Notens tilstand", "Tight / good": "Stram / god", "Not very tight": "Ikke veldig stram", "Loose": "Slakk", "Very loose": "Veldig slakk", "Nets available at site": "Nøter på lokaliteten", "Of which empty (no fish)": "Hvorav tomme (uten fisk)", "Of which dried nets (≈ half size)": "Hvorav tørkede nøter (≈ halv størrelse)", "Weather / current": "Vær / strøm", "Calm": "Rolig", "Moderate": "Moderat", "Rough / strong current": "Hardt vær / sterk strøm", "Base min per net (120 m round, 19 m sides / 33 m total depth, clean nylon, 2 crew)": "Grunntid per not (120 m rund, 19 m sider / 33 m total dybde, ren nylon, 2 mann) (min)", "Changeover between nets (min)": "Skifte mellom nøter (min)", "Setup (first net) + packing, once per day (min)": "Oppstart (første not) + pakking, én gang per dag (min)", "Breaks (min). Crew of 2: 30, crew of 3+: 0 (taken while others work)": "Pauser (min). 2 mann: 30, 3+ mann: 0 (tas mens andre jobber)", "Other delays (min)": "Andre forsinkelser (min)", "Boat + equipment disinfection, min (min time)": "Desinfeksjon av båt + utstyr, minimum (min)", "Disinfection multiplier at category 5": "Desinfeksjonsmultiplikator ved kategori 5", "Hygiene control needed (+2 h)": "Hygienekontroll nødvendig (+2 t)", "Most likely nets today": "Mest sannsynlig antall nøter i dag", "Working time available": "Tilgjengelig arbeidstid", "Minutes per net (work + changeover)": "Minutter per not (arbeid + skifte)", "Done: normal / dried / empty": "Ferdig: normale / tørkede / tomme", "Finish time": "Ferdig klokka", "Overtime used": "Overtid brukt", "Without any overtime": "Uten overtid", "Boat/equipment disinfection": "Desinfeksjon båt/utstyr", "Limited by": "Begrenset av", "Sailing out": "Seiling ut", "Setup, breaks, delays": "Oppstart, pauser, forsinkelser", "Cleaning + changeovers": "Vask + skifte", "Waiting for sunrise": "Venter på soloppgang", "Sailing home / disinfection": "Seiling hjem / desinfeksjon"};
+Object.assign(NO,{"Real net area of a 200 m ring at default depths (m²)": "Reelt notareal for en 200 m ring ved standard dybder (m²)"});
+Object.assign(NO,{"X minimum time per net, 200 m ring (min)": "Minimum tid per not for X, 200 m ring (min)", "X minimum time per net, 120 m ring (min)": "Minimum tid per not for X, 120 m ring (min)"});
+Object.assign(NO,{"X – Complete overgrowth (very rare)": "X – Total begroing (svært sjelden)"});
+Object.assign(NO,{"Cleaner fish in the net": "Rensefisk i noten", "None": "Ingen", "Some": "Noen", "Many": "Mange", "Other extra difficulty (×, 1 = none)": "Annen ekstra vanskelighet (×, 1 = ingen)"});
+Object.assign(NO,{"Too rough to work (no cleaning)": "For hardt vær til å jobbe (ingen vask)", "Weather turns bad at (cleaners taken aboard)": "Været blir dårlig kl. (rensere tas om bord)"});
+Object.assign(NO,{"Calibration (advanced)": "Kalibrering (avansert)", "Minutes per net by ring (clean nylon / HDPE, 2 crew, default depths 19/33 m)": "Minutter per not per ring (ren nylon / HDPE, 2 mann, standard dybder 19/33 m)", "Growth multiplier by category": "Begroingsfaktor per kategori"});
+Object.assign(NO,{"Side depth, where sides meet bottom (m)": "Sidedybde, der sidene møter bunnen (m)", "Total net depth (m)": "Total notdybde (m)", "Clean the bottom (cone) too": "Vask bunnen (konus) også"});
+Object.assign(NO,{"Ring type / size": "Ringtype / størrelse", "Net depth (m)": "Notdybde (m)", "Round, 90 m circumference": "Rund, 90 m omkrets", "Round, 120 m circumference": "Rund, 120 m omkrets", "Round, 160 m circumference": "Rund, 160 m omkrets", "Round, 200 m circumference": "Rund, 200 m omkrets", "Square 25 × 25 m": "Firkant 25 × 25 m", "Rectangle 25 × 50 m": "Rektangel 25 × 50 m", "Octagon (equiv. 120 m round)": "Åttekant (tilsvarer 120 m rund)", "Net area (approx.)": "Notareal (ca.)"});
+const T=s=>LANG==="no"&&NO[s]?NO[s]:s,L=(en,no)=>LANG==="no"?no:en;
+function applyLang(){const w=document.createTreeWalker(document.querySelector("main"),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentNode.tagName;if(p==="SCRIPT"||p==="STYLE")continue;const raw=n._en!==undefined?n._en:n.nodeValue,k=raw.trim();if(!k)continue;n._en=raw;n.nodeValue=raw.replace(k,T(k))}document.documentElement.lang=LANG}
+function calc(){
+  const N=Math.max(1,v("total")),E=Math.min(N,v("empty")),D=Math.min(N-E,v("dried")),R=N-E-D;
+  const sail=v("sail"),dep=tm($("start").value),dark=tm($("dark").value),sun=tm($("sun").value),hasBad=$("bad").value!=="",bad=hasBad?tm($("bad").value):1e9,ns=tm($("ns").value),ne=tm($("ne").value);
+  const fixed=v("setup")+v("brk")+v("oth"),crew=Math.max(1,v("crew"));
+  const cat=+$("growth").value,gm=v("g"+cat);
+  const ds=Math.max(1,v("dside")),dtot=Math.max(ds,v("dtot")),ring=ringArea($("ring").value,ds,dtot,$("bot").checked),areaF=ring/ringArea("r120",19,33,true),depF=ring/ringArea($("ring").value,19,33,true);
+  const stop=$("wx").value==="stop";
+  let tNet=stop?1e9:v("rb_"+$("ring").value)*depF*v("type")*gm*v("loose")*v("cf")*(v("xd")||1)*v("wx")*Math.pow(2/crew,0.7);
+  if(cat===6&&!stop){const aR=ringArea($("ring").value,19,33,true),a1=ringArea("r120",19,33,true),a2=ringArea("r200",19,33,true);tNet=Math.max(tNet,Math.max(0.75*v("xmin120"),v("xmin120")+(v("xmin200")-v("xmin120"))*(aR-a1)/(a2-a1))*depF*Math.pow(2/crew,0.7))} // category X has a minimum time per net
+  // boat + equipment disinfection after finishing the farm: 1h min, scaled by category, +2h hygiene control; done while sailing home
+  const dT=v("dmin")*(1+(v("dmax")-1)*Math.min(cat,5)/5)+($("hyg").checked?120:0),back=Math.max(sail,dT);
+  const run=(ot,k,bk,lim)=>{
+    const one=dark<ne,ws0=dep+sail,ws=Math.max(ws0,sun),we=Math.min(ne+(one?0:ot)-bk,bad); // dark before normal end: overtime = 1 extra net only
+    let dl=Math.max(0,Math.min(we,dark)-ws),dkm=Math.max(0,we-Math.max(dark,ws0)),mdk=Math.max(0,Math.min(sun,dark,we)-ws0);
+    const sp=Math.min(v("setup"),mdk);mdk-=sp; // setup can be done before sunrise
+    const rest=fixed-sp;if(rest>dl){dkm=Math.max(0,dkm-(rest-dl));dl=0}else dl-=rest;
+    const t=tNet*k;let c={r:0,d:0,e:0,used:0,eu:0},cnt=0;const cw=()=>cnt>0?v("co"):0;
+    for(let i=0;i<D&&cnt<lim;i++){const x=t*0.5+cw();if(dl>=x){dl-=x;c.used+=x;c.d++;cnt++}else break}
+    for(let i=0;i<R&&cnt<lim;i++){const x=t+cw();if(dl>=x){dl-=x;c.used+=x;c.r++;cnt++}else break}
+    let pool=dl+dkm+mdk;
+    for(let i=0;i<E&&cnt<lim;i++){const x=t+cw();if(pool>=x){pool-=x;c.used+=x;c.eu+=x;c.e++;cnt++}else break}
+    if(one&&ot>0&&bad>=ne+ot&&c.e<E&&cnt<lim){const x=t+cw();if(pool+ot>=x){c.used+=x;c.eu+=x;c.e++;cnt++;c.x=1}}
+    c.n=cnt;c.dark=dkm+mdk;c.pre=sp+Math.min(mdk,c.eu);return c};
+  const res=(ot,k)=>{const a=run(ot,k,sail,N);if(a.n<N)return a;
+    const b=run(ot,k,back,N);if(b.n>=N){b.fin=true;return b}
+    const c=run(ot,k,sail,N-1);c.skip=true;return c};
+  const ot=v("ot"),m=res(ot,1),lo=res(ot,1.25),hi=res(ot,0.85),low=lo.n,high=hi.n,fmt=x=>Math.round(x).toLocaleString(LANG==="no"?"nb-NO":"en-GB"),ringM=ring*v("area200")/ringArea("r200",19,33,true),ar=c=>(c.r+c.e+c.d*0.5)*ringM,m0=res(0,1);
+  const ws0=dep+sail,day=m.r+m.d>0,end=(day?Math.max(ws0,sun):ws0)+(fixed+m.used-(day?m.pre:0))+(m.fin?back:sail);
+  const over=Math.max(0,end-ne)+Math.max(0,ns-dep);
+  const clk=x=>{x=((Math.round(x)%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")};
+  $("r").textContent=m.n;
+  $("m2").textContent="≈ "+fmt(ar(m))+" m² "+L("cleaned","vasket")+" ("+fmt(ar(lo))+"–"+fmt(ar(hi))+" m²)";
+  $("rng").textContent=L("Realistic range: ","Realistisk spenn: ")+low+" – "+high;
+  $("avail").textContent=hm(Math.max(0,Math.min(ne+(dark<ne?0:ot)-sail,dark,bad)-Math.max(dep+sail,sun)))+(m.dark?" + "+hm(m.dark)+L(" dark"," mørkt"):"");
+  $("pn").textContent=(stop?"–":Math.round(tNet))+L(" min (dried "," min (tørket ")+Math.round(tNet*0.5)+") + "+v("co")+L(" changeover"," skifte");
+  $("area").textContent=Math.round(ringM)+" m² (×"+areaF.toFixed(2)+")";
+  $("em").textContent=m.r+"/"+R+" · "+m.d+"/"+D+" · "+m.e+"/"+E;
+  $("fin").textContent=m.n?clk(end)+L(" (home)"," (hjemme)"):"–";
+  $("otu").textContent=over>0?hm(over):L("None","Ingen");
+  $("n0").textContent=m0.n+" nets";
+  $("dis").textContent=m.fin?hm(dT)+" ("+hm(Math.min(sail,dT))+L(" while sailing)"," mens vi seiler)"):L("Not needed (farm not finished)","Ikke nødvendig (lokaliteten ikke ferdig)");
+  $("lim").textContent=m.fin?L("Nets on site","Nøter på lokaliteten"):L("Time","Tid");
+  let n=[];
+  if(m.fin)n.push(L("Farm finished: boat + equipment disinfection adds ","Lokaliteten er ferdig: desinfeksjon av båt + utstyr legger til ")+hm(Math.max(0,dT-sail))+L(" after sailing."," etter seilingen."));
+  else if(m.skip)n.push(L("Finishing the farm plus disinfection doesn't fit in the hours; the last net is left for tomorrow so no disinfection is needed. Finishing needs more overtime.","Å bli ferdig med lokaliteten pluss desinfeksjon går ikke innenfor tiden; siste not tas i morgen, så desinfeksjon er ikke nødvendig. Å bli ferdig krever mer overtid."));
+  else if(m.n>m0.n)n.push(L("Overtime gives ","Overtid gir ")+(m.n-m0.n)+L(" more net(s)."," flere not(er)."));
+  else if(ot>0&&dark<ne)n.push(L("It gets dark before normal hours end, so overtime only allows 1 extra (empty) net after dark.","Det blir mørkt før normal arbeidstid er slutt, så overtid gir bare 1 ekstra (tom) not etter at det er blitt mørkt."));
+  else if(ot>0)n.push(L("Overtime doesn't add nets with these settings.","Overtid gir ikke flere nøter med disse innstillingene."));
+  else n.push(L("Normal hours ","Normal arbeidstid ")+$("ns").value+"–"+$("ne").value+L("; allow overtime to see if more nets fit.","; tillat overtid for å se om flere nøter rekkes."));
+  if(dark<ne-sail&&E)n.push(L("It gets dark inside normal hours, so empty nets can use the time after dark.","Det blir mørkt innenfor normal arbeidstid, så tomme nøter kan vaskes etter at det er blitt mørkt."));
+  if(sun>dep+sail)n.push(L("Sailing starts at ","Seilingen starter kl. ")+$("start").value+L(", but normal nets can only be cleaned from sunrise (",", men normale nøter kan først vaskes fra soloppgang (")+$("sun").value+").");
+  if(cat>=4)n.push(L("Heavy growth is your biggest slowdown.","Tung begroing er den største flaskehalsen."));
+  if(v("loose")>=1.5)n.push(L("Loose nets add handling time and risk.","Slakke nøter gir mer håndteringstid og risiko."));
+  if(!stop&&m.n===0)n.unshift(L("No net fits in the available working time (one net takes about "+hm(tNet)+"). Allow overtime, start earlier or split the net over two days.","Ingen not rekkes innenfor tilgjengelig arbeidstid (én not tar ca. "+hm(tNet)+"). Tillat overtid, start tidligere eller del noten over to dager."));
+  if(!stop&&gm*v("loose")*v("cf")*(v("xd")||1)>=3)n.push(L("Growth, loose nets, cleaner fish and other difficulties multiply each other: time per net can rise far beyond the table, so treat this estimate with caution.","Begroing, slakke nøter, rensefisk og andre vanskeligheter forsterker hverandre: tiden per not kan bli mye lengre enn tabellen viser, så vær forsiktig med dette anslaget."));
+  if(!stop&&cat===6)n.push(L("Category X (complete overgrowth, very rare): time per net is a rough estimate and can be much longer.","Kategori X (total begroing, svært sjelden): tiden per not er et grovt anslag og kan bli mye lengre."));
+  if(hasBad)n.push(L("Weather turns bad at ","Været blir dårlig kl. ")+$("bad").value+L(": cleaners are taken aboard and cleaning stops.",": rensere tas om bord og vaskingen stopper."));
+  if(stop)n=[L("Too rough to work: waves/swell are too big to deploy the cleaners, so no nets can be cleaned.","For hardt vær: bølger/dønning er for store til å sette ut rensere, så ingen nøter kan vaskes.")];
+  $("note").textContent=n.join(" ");
+  if(window.onResult)window.onResult({m,low,high,fmt,a:ar(m),N,dep,sail,fixed,tail:(m.fin?back:sail),end,clk,wait:Math.max(0,end-dep-sail-fixed-m.used-(m.fin?back:sail))});
+}
+window.onResult=o=>{const segs=[[T("Sailing out"),o.sail,"#0b6e99"],[T("Setup, breaks, delays"),o.fixed,"#8a97a3"],[T("Cleaning + changeovers"),o.m.used,"#1a7f4b"],[T("Waiting for sunrise"),o.wait,"#d9a400"],[T("Sailing home / disinfection"),o.tail,"#7a5ac8"]].filter(x=>x[1]>0.5);
+const tot=segs.reduce((a,x)=>a+x[1],0)||1;
+$("tl").innerHTML='<h2>'+L("The day","Dagen")+'</h2><div class="tlb">'+segs.map(x=>'<div class="seg" title="'+x[0]+': '+hm(x[1])+'" style="width:'+(x[1]/tot*100)+'%;background:'+x[2]+'"></div>').join("")+'</div><div class="tlt"><span>'+$("start").value+'</span><span>'+o.clk(o.end)+'</span></div><div class="leg">'+segs.map(x=>'<span><i style="background:'+x[2]+'"></i>'+x[0]+' '+hm(x[1])+'</span>').join("")+'</div>'};
+$("crew").addEventListener("input",()=>{$("brk").value=v("crew")>=3?0:30});
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",calc));
+$("lang").addEventListener("change",()=>{LANG=$("lang").value;try{localStorage.setItem("npLang",LANG)}catch(e){}applyLang();calc()});
+try{if(localStorage.getItem("npLang")==="no"){LANG="no";$("lang").value="no"}}catch(e){}
+applyLang();calc();
+</script></main></body></html>
 
