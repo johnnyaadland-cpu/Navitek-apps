@@ -1,1 +1,194 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Overtid på fri</title>
+<style>
+:root{
+  --bg:#e9eff3;--surface:#fff;--ink:#10222e;--muted:#566874;--line:#d3dce2;
+  --input:#ffe45c;--input-ink:#10222e;--accent:#0b4f6c;--good:#0a7a4b;--bad:#b3261e;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1820;--surface:#13252e;--ink:#e8f0f4;--muted:#92a4b0;--line:#283f49;
+    --accent:#7cc4e4;--good:#5fd39a;--bad:#ff8f86;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1820;--surface:#13252e;--ink:#e8f0f4;--muted:#92a4b0;--line:#283f49;
+  --accent:#7cc4e4;--good:#5fd39a;--bad:#ff8f86;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
+h2{font-size:1.05rem;margin:0 0 10px}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.85rem}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg);font-weight:600}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.field input{width:100%;font:inherit;font-size:1.1rem;font-weight:600;color:var(--ink);
+  background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:10px 12px;
+  font-variant-numeric:tabular-nums}
+.field input:focus{outline:none;border-color:var(--accent)}
+.wide{grid-column:1/-1}
+.stepper{display:flex;gap:8px;align-items:stretch}
+.stepper input{flex:1;text-align:center;min-width:0}
+.stepper button{width:52px;border:0;border-radius:10px;background:var(--accent);color:var(--bg);font-size:1.5rem;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row small{display:block;color:var(--muted);font-size:.8rem}
+.val{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.diff{margin-top:6px;padding:12px;border-radius:10px;background:var(--bg);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.diff .val{font-size:1.7rem}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.8rem;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td:last-child{font-weight:700}
+.note{font-size:.8rem;color:var(--muted);margin:8px 2px 0}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 data-t="title">Overtid på fri</h1>
+    <div class="lang" role="group" aria-label="Språk / Language">
+      <button id="l-no" aria-pressed="true">NO</button>
+      <button id="l-en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <section>
+    <h2 data-t="inputs">Fra tariffen</h2>
+    <div class="grid">
+      <div class="field"><label for="r50" data-t="r50">Overtid 50 % (kr/t)</label><input id="r50" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="r100" data-t="r100">Overtid 100 % (kr/t)</label><input id="r100" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="sal" data-t="sal">Månedslønn (kr)</label><input id="sal" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="hrs" data-t="hrs">Timer per dag</label><input id="hrs" inputmode="decimal" autocomplete="off"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="calc">Beregn for antall dager</h2>
+    <div class="field">
+      <label for="days" data-t="days">Dager på fri</label>
+      <div class="stepper">
+        <button id="minus" aria-label="−1">−</button>
+        <input id="days" inputmode="numeric" autocomplete="off">
+        <button id="plus" aria-label="+1">+</button>
+      </div>
+    </div>
+    <div style="margin-top:8px">
+      <div class="row"><div><span data-t="ot50">Overtid 50 %</span><small id="s50"></small></div><div class="val" id="v50"></div></div>
+      <div class="row"><div><span data-t="ot100">Overtid 100 %</span><small id="s100"></small></div><div class="val" id="v100"></div></div>
+      <div class="row"><div><span data-t="dagrate">Dagrate</span><small id="sdr"></small></div><div class="val" id="vdr"></div></div>
+    </div>
+    <div class="diff"><span data-t="diff">Forskjell (dagrate − 50 %)</span><span class="val" id="vdiff"></span></div>
+  </section>
+
+  <section>
+    <h2 data-t="cmp">Sammenlign dager (kr)</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th data-t="thd">Dager</th><th data-t="th50">50 %</th><th data-t="thdr">Dagrate</th><th data-t="thdiff">Forskjell</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note" data-t="rule">Dagrate: 3/30 av månedslønnen per dag.</p>
+  </section>
+
+  <section>
+    <h2 data-t="perday">Dagrate per dag</h2>
+    <div class="row"><span>3/30</span><span class="val" id="d3"></span></div>
+  </section>
+
+  <p class="note" data-t="foot">Samme formler som i regnearket. Tallene du legger inn lagres på denne enheten.</p>
+</main>
+
+<script>
+const T={
+no:{title:"Overtid på fri",inputs:"Fra tariffen",r50:"Overtid 50 % (kr/t)",r100:"Overtid 100 % (kr/t)",sal:"Månedslønn (kr)",hrs:"Timer per dag",
+ calc:"Beregn for antall dager",days:"Dager på fri",ot50:"Overtid 50 %",ot100:"Overtid 100 %",dagrate:"Dagrate",diff:"Forskjell (dagrate − 50 %)",
+ cmp:"Sammenlign dager (kr)",thd:"Dager",th50:"50 %",thdr:"Dagrate",thdiff:"Forskjell",
+ rule:"Dagrate: 3/30 av månedslønnen per dag.",perday:"Dagrate per dag",
+ foot:"Samme formler som i regnearket. Tallene du legger inn lagres på denne enheten.",hoursX:"t",locale:"nb-NO"},
+en:{title:"Overtime on days off",inputs:"From the agreement",r50:"Overtime 50% (NOK/h)",r100:"Overtime 100% (NOK/h)",sal:"Monthly salary (NOK)",hrs:"Hours per day",
+ calc:"Calculate for a number of days",days:"Days off",ot50:"Overtime 50%",ot100:"Overtime 100%",dagrate:"Day rate",diff:"Difference (day rate − 50%)",
+ cmp:"Compare days (NOK)",thd:"Days",th50:"50%",thdr:"Day rate",thdiff:"Difference",
+ rule:"Day rate: 3/30 of monthly salary per day.",perday:"Day rate per day",
+ foot:"Same formulas as the spreadsheet. The numbers you enter are saved on this device.",hoursX:"h",locale:"en-GB"}
+};
+const DEF={r50:"320.59",r100:"601",sal:"58501",hrs:"12",days:"7"};
+const ids=Object.keys(DEF);
+const $=id=>document.getElementById(id);
+let lang="no";
+
+function load(){
+  let s={};
+  try{s=JSON.parse(localStorage.getItem("overtid")||"{}")}catch(e){}
+  ids.forEach(k=>{$(k).value=(s[k]!==undefined?s[k]:DEF[k])});
+  if(s.lang==="en"||s.lang==="no")lang=s.lang;
+}
+function save(){
+  const s={lang};ids.forEach(k=>s[k]=$(k).value);
+  try{localStorage.setItem("overtid",JSON.stringify(s))}catch(e){}
+}
+const num=id=>{const n=parseFloat(String($(id).value).replace(/\s/g,"").replace(",","."));return isFinite(n)?n:0};
+const fmt=(n,sign)=>{
+  const f=new Intl.NumberFormat(T[lang].locale,{maximumFractionDigits:0}).format(Math.round(n));
+  return (sign&&n>0?"+":"")+f.replace("-","−");
+};
+const dagrate=(sal,d)=>sal*(3/30)*d;
+
+function render(){
+  const r50=num("r50"),r100=num("r100"),sal=num("sal"),h=num("hrs"),d=Math.max(0,Math.floor(num("days")));
+  const t=T[lang],kr=" kr";
+  const o50=r50*h*d,o100=r100*h*d,dr=dagrate(sal,d),df=dr-o50;
+  $("v50").textContent=fmt(o50)+kr;
+  $("v100").textContent=fmt(o100)+kr;
+  $("vdr").textContent=fmt(dr)+kr;
+  $("s50").textContent=`${h} ${t.hoursX} × ${d} × ${fmt(r50)}`;
+  $("s100").textContent=`${h} ${t.hoursX} × ${d} × ${fmt(r100)}`;
+  $("sdr").textContent=`${d} × 3/30`;
+  const vd=$("vdiff");vd.textContent=fmt(df,true)+kr;vd.className="val "+(df>0?"pos":df<0?"neg":"");
+  $("rows").innerHTML=[1,3,7,14,21].map(n=>{
+    const a=r50*h*n,b=dagrate(sal,n),c=b-a;
+    return `<tr><td>${n}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td class="${c>0?"pos":c<0?"neg":""}">${fmt(c,true)}</td></tr>`;
+  }).join("");
+  $("d3").textContent=fmt(sal*3/30)+kr;
+}
+function applyLang(){
+  document.documentElement.lang=lang==="no"?"nb":"en";
+  document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=T[lang][e.dataset.t]});
+  $("l-no").setAttribute("aria-pressed",lang==="no");
+  $("l-en").setAttribute("aria-pressed",lang==="en");
+  document.title=T[lang].title;
+  render();
+}
+function step(n){
+  $("days").value=Math.max(0,Math.floor(num("days"))+n);
+  save();render();
+}
+load();applyLang();
+ids.forEach(k=>$(k).addEventListener("input",()=>{save();render()}));
+$("minus").onclick=()=>step(-1);
+$("plus").onclick=()=>step(1);
+$("l-no").onclick=()=>{lang="no";save();applyLang()};
+$("l-en").onclick=()=>{lang="en";save();applyLang()};
+</script>
+</body>
+</html>
 
