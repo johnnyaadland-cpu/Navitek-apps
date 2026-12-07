@@ -17,6 +17,7 @@ Predicts how many rings can be cleaned per week or month. Input is the farm name
 A list of sailing distances between farms, including "fastest" and "bad weather" routes and safe harbour options. Feeds sailing time into the planners above.
 
 ### Overtime Calculator
+**Open the app:** [Overtid] https://johnnyaadland-cpu.github.io/Navitek-apps/overtid/
 Calculates overtime based on the figures from the salary table (pay rates and supplements), so the result matches what is expected on the payslip.
 
 ## Getting started
