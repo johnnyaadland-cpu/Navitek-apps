@@ -1,2 +1,29 @@
-# Navitek-apps
-This repository contains all the apps I'm making together with Claude.ai.
+# Work Apps
+
+A collection of small web apps built for daily work on a net-cleaning boat at fish farms.
+
+## Apps
+
+### Overtime Calculator
+Calculates overtime hours based on the day's start and end times, with normal working hours as the baseline.
+
+### Net Cleaning Predictor (Net Day Planner)
+Estimates the most likely number of nets (rings) cleaned in a day. Takes into account sailing time, ring type and size, growth level (0–5), net condition, dark time, empty or loose nets, breaks, changeover between nets, and boat/equipment disinfection after each farm. Results are shown as number of nets and as square meters. Available in English and Norwegian.
+
+### Farm Ring Cleaning Predictor
+Predicts how many rings can be cleaned per week or month. Input is the farm name and the number of rings. It uses the Net Day Planner together with a maintained farm database (ring sizes, expected growth, current risk, active/inactive status) and takes lunar periods into account.
+
+### Farm Route Distances
+A list of sailing distances between farms, including "fastest" and "bad weather" routes and safe harbour options. Feeds sailing time into the planners above.
+
+## Getting started
+
+1. Clone the repository:
+   ```
+   git clone https://github.com/<your-username>/<repo-name>.git
+   ```
+2. Open the folder of the app you want to use and open its `index.html` in a browser.
+
+## Status
+
+Work in progress. Farm data and distances are maintained manually.
