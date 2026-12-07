@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Farm Route Distances</title>
+<style>
+:root{--bg:#f4f6f8;--fg:#14202b;--mut:#5b6977;--card:#fff;--bd:#d3dae1;--ac:#0b6e99;--hi:#e0532f;--ok:#1f8a5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1418;--fg:#e6edf3;--mut:#93a1ae;--card:#172027;--bd:#2b3944;--ac:#4cb5e0;--hi:#ff7a55;--ok:#4cc58c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1418;--fg:#e6edf3;--mut:#93a1ae;--card:#172027;--bd:#2b3944;--ac:#4cb5e0;--hi:#ff7a55;--ok:#4cc58c;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 10px}
+textarea{font:12px monospace;width:100%;height:80px;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px}
+button{cursor:pointer}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.pri{background:var(--hi);color:#fff;border-color:var(--hi)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.mut{color:var(--mut);font-size:13px}
+.big{font-size:28px;font-weight:700;color:var(--hi)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.res div,.box{background:var(--bg);border-radius:8px;padding:8px}
+.box{margin-top:8px}
+.dr{display:grid;grid-template-columns:1fr 92px 92px;gap:6px;align-items:center;margin-bottom:5px}
+.dr input{width:100%;min-width:0}
+.hide{display:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:12px;white-space:nowrap}
+th,td{border:1px solid var(--bd);padding:4px 6px;text-align:center}
+td.miss{color:var(--mut)}
+</style></head><body><div class="wrap">
+<header><h1 data-i="title">Farm Route Distances</h1>
+<div class="row" style="margin:0"><select id="unit"><option value="nm">nm</option><option value="km">km</option></select><button id="lang">NO</button></div></header>
+
+<div class="grid">
+<div>
+ <div class="card">
+  <h2 data-i="plan">Find route</h2>
+  <div class="row"><select id="from" style="flex:1"></select><button id="swap">⇄</button><select id="to" style="flex:1"></select></div>
+  <div class="row"><button id="tfast" class="on" data-i="fast">Fastest</button><button id="tbad" data-i="bad">Bad weather</button></div>
+  <div class="row">
+   <label><span data-i="speed">Speed (knots)</span> <input id="speed" type="number" min="1" step="0.5" style="width:70px"></label>
+   <label><span data-i="margin">Margin (%)</span> <input id="margin" type="number" min="0" step="5" style="width:70px"></label>
+  </div>
+  <div id="result"></div>
+ </div>
+ <div class="card">
+  <h2 data-i="matrix">Overview (fastest / bad weather)</h2>
+  <div class="scroll" id="matrix"></div>
+ </div>
+</div>
+
+<div>
+ <div class="card">
+  <h2 data-i="editor">Add or edit farm</h2>
+  <div class="row"><select id="edsel" style="flex:1"></select></div>
+  <div class="row"><input id="fname" data-ph="phFarm" placeholder="Farm name" style="flex:1"></div>
+  <label class="row"><input type="checkbox" id="hchk"> <span data-i="harb">This farm has a safe harbour</span></label>
+  <div id="hbox" class="row hide"><input id="hname" data-ph="phHarb" placeholder="Safe harbour name / place" style="flex:1;min-width:150px"><input id="hdist" type="number" min="0" step="any" style="width:100px"><span class="mut" id="hunit"></span></div>
+  <div class="dr mut" id="dhead"><span data-i="dists">Distance to other farms</span><span data-i="fast">Fastest</span><span data-i="bad">Bad weather</span></div>
+  <div id="drows"></div>
+  <div class="row" style="margin-top:8px"><button class="pri" id="save" data-i="save">Save farm</button><button id="del" class="hide" data-i="del">Delete farm</button></div>
+  <div class="mut" id="msg"></div>
+ </div>
+ <div class="card">
+  <details><summary data-i="data">Save / load data</summary>
+  <textarea id="json"></textarea>
+  <div class="row" style="margin-top:6px"><button id="exp" data-i="exp">Export</button><button id="imp" data-i="imp">Import</button><button id="clr" data-i="clr">Clear all</button></div></details>
+ </div>
+</div></div>
+</div>
+
+<script>
+const T={en:{title:"Farm Route Distances",plan:"Find route",fast:"Fastest",bad:"Bad weather",speed:"Speed (knots)",margin:"Margin (%)",matrix:"Overview (fastest / bad weather)",editor:"Add or edit farm",harb:"This farm has a safe harbour",dists:"Distance to other farms",save:"Save farm",del:"Delete farm",data:"Save / load data",exp:"Export",imp:"Import",clr:"Clear all",phFarm:"Farm name",phHarb:"Safe harbour name / place",
+newFarm:"+ New farm",pick:"Add at least two farms and choose two different ones.",nodist:"No distance entered for this route type. Add it in the farm editor.",dist:"Distance",oneway:"Sailing time, one way",round:"Round trip",copy:"Copy minutes",copied:"Copied",feed:"Enter this in the Net Day Planner as sailing time (minutes).",via:"Via",direct:"Direct",harbours:"Safe harbours",hfrom:"min from the farm",needName:"Enter a farm name.",saved:"Saved.",dup:"A farm with that name already exists.",confirmDel:"Delete this farm and its distances?",confirmClr:"Delete everything?",badjson:"Could not read that data.",none:"No farms yet."},
+no:{title:"Ruteavstander mellom lokaliteter",plan:"Finn rute",fast:"Raskest",bad:"Dårlig vær",speed:"Fart (knop)",margin:"Margin (%)",matrix:"Oversikt (raskest / dårlig vær)",editor:"Legg til eller rediger lokalitet",harb:"Denne lokaliteten har nødhavn",dists:"Avstand til andre lokaliteter",save:"Lagre lokalitet",del:"Slett lokalitet",data:"Lagre / last data",exp:"Eksporter",imp:"Importer",clr:"Slett alt",phFarm:"Navn på lokalitet",phHarb:"Navn / sted for nødhavn",
+newFarm:"+ Ny lokalitet",pick:"Legg til minst to lokaliteter og velg to ulike.",nodist:"Ingen avstand lagt inn for denne rutetypen. Legg den inn i lokalitetsskjemaet.",dist:"Avstand",oneway:"Seilingstid, én vei",round:"Tur/retur",copy:"Kopier minutter",copied:"Kopiert",feed:"Skriv dette inn i Net Day Planner som seilingstid (minutter).",via:"Via",direct:"Direkte",harbours:"Nødhavner",hfrom:"min fra lokaliteten",needName:"Skriv inn navn på lokaliteten.",saved:"Lagret.",dup:"Det finnes allerede en lokalitet med det navnet.",confirmDel:"Slette denne lokaliteten og avstandene?",confirmClr:"Slette alt?",badjson:"Kunne ikke lese dataene.",none:"Ingen lokaliteter ennå."}};
+let lang='en';const t=k=>T[lang][k]||k;const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// distances stored in nm: dist["a-b"]={fast,bad}
+let S={farms:[],dist:{},speed:8,margin:0,unit:'nm',nid:1};
+let type='fast',ed='';
+const farm=id=>S.farms.find(f=>f.id===+id);
+const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+const K=()=>S.unit==='km'?1.852:1;
+const disp=nm=>nm==null?'':+(nm*K()).toFixed(2);
+const fromDisp=v=>v/K();
+function save(){try{localStorage.setItem('frd.data',JSON.stringify(S));localStorage.setItem('frd.lang',lang)}catch(e){}}
+function load(){try{const s=localStorage.getItem('frd.data');if(s)S=Object.assign(S,JSON.parse(s));const l=localStorage.getItem('frd.lang');if(l&&T[l])lang=l}catch(e){}}
+function fmt(min){const h=Math.floor(min/60),m=min%60;return h?`${h} h ${String(m).padStart(2,'0')} min`:`${m} min`}
+const mins=nm=>Math.round(nm/Math.max(.1,S.speed||1)*60*(1+(S.margin||0)/100));
+
+function find(a,b,ty){
+ const d=S.dist[key(a,b)];if(d&&d[ty]!=null)return{nm:d[ty],via:[]};
+ const D={},prev={},done={};S.farms.forEach(f=>D[f.id]=Infinity);D[a]=0;
+ for(;;){let u=null;for(const f of S.farms)if(!done[f.id]&&D[f.id]<Infinity&&(u===null||D[f.id]<D[u]))u=f.id;if(u===null)break;done[u]=1;if(u===b)break;
+  for(const f of S.farms){if(done[f.id])continue;const e=S.dist[key(u,f.id)];if(e&&e[ty]!=null&&D[u]+e[ty]<D[f.id]){D[f.id]=D[u]+e[ty];prev[f.id]=u}}}
+ if(D[b]===Infinity)return null;const via=[];let c=prev[b];while(c!==a){via.unshift(c);c=prev[c]}return{nm:D[b],via};
+}
+
+function opts(sel,cur){sel.innerHTML=S.farms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');if(cur&&farm(cur))sel.value=cur}
+function compute(){
+ const out=$('#result'),a=+$('#from').value,b=+$('#to').value;
+ if(S.farms.length<2||!a||!b||a===b){out.innerHTML=`<p class="mut">${t('pick')}</p>`;return}
+ const r=find(a,b,type);let h='';
+ if(!r)h=`<p class="mut">${t('nodist')}</p>`;
+ else{const m=mins(r.nm);
+  h=`<div class="res"><div><div class="mut">${t('dist')}</div><b>${(r.nm*K()).toFixed(1)} ${S.unit}</b><br><span class="mut">${r.via.length?t('via')+' '+r.via.map(i=>esc(farm(i).name)).join(', '):t('direct')}</span></div>
+  <div><div class="mut">${t('round')}</div><b>${fmt(m*2)}</b></div></div>
+  <p class="mut" style="margin:10px 0 2px">${t('oneway')}</p><div class="big">${fmt(m)}</div>
+  <div class="row" style="margin-top:8px"><input id="mins" readonly value="${m}" style="width:80px"><span class="mut">min</span><button class="pri" id="cp">${t('copy')}</button></div>
+  <p class="mut">${t('feed')}</p>`}
+ const hs=[farm(a),farm(b)].filter(f=>f&&f.harbour);
+ if(hs.length)h+=`<div class="box"><b>${t('harbours')}</b>`+hs.map(f=>`<div>${esc(f.name)}: ${esc(f.harbour.name||'')} – ${(f.harbour.nm*K()).toFixed(1)} ${S.unit} <span class="mut">(${mins(f.harbour.nm)} ${t('hfrom')})</span></div>`).join('')+`</div>`;
+ out.innerHTML=h;
+ const cp=$('#cp');if(cp)cp.onclick=async()=>{const i=$('#mins');try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();try{document.execCommand('copy')}catch(_){}}cp.textContent=t('copied')};
+}
+
+function matrix(){
+ if(!S.farms.length){$('#matrix').innerHTML=`<p class="mut">${t('none')}</p>`;return}
+ let h='<table><tr><th></th>'+S.farms.map(f=>`<th>${esc(f.name)}</th>`).join('')+'</tr>';
+ for(const r of S.farms){h+=`<tr><th>${esc(r.name)}</th>`;for(const c of S.farms){
+  if(r.id===c.id){h+='<td>·</td>';continue}const d=S.dist[key(r.id,c.id)];
+  const f=d&&d.fast!=null?disp(d.fast):'–',b=d&&d.bad!=null?disp(d.bad):'–';h+=`<td class="${d?'':'miss'}">${f} / ${b}</td>`}h+='</tr>'}
+ $('#matrix').innerHTML=h+'</table>';
+}
+
+function renderEditor(){
+ const sel=$('#edsel');sel.innerHTML=`<option value="">${t('newFarm')}</option>`+S.farms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');sel.value=ed;
+ const f=ed?farm(ed):null;
+ $('#fname').value=f?f.name:'';
+ $('#hchk').checked=!!(f&&f.harbour);$('#hbox').classList.toggle('hide',!$('#hchk').checked);
+ $('#hname').value=f&&f.harbour?f.harbour.name||'':'';$('#hdist').value=f&&f.harbour?disp(f.harbour.nm):'';$('#hunit').textContent=S.unit;
+ $('#del').classList.toggle('hide',!f);
+ const others=S.farms.filter(o=>!f||o.id!==f.id);
+ $('#dhead').classList.toggle('hide',!others.length);
+ $('#drows').innerHTML=others.map(o=>{const d=f?S.dist[key(f.id,o.id)]:null;
+  return`<div class="dr"><span>${esc(o.name)}</span><input type="number" min="0" step="any" data-o="${o.id}" data-t="fast" value="${d&&d.fast!=null?disp(d.fast):''}" placeholder="${S.unit}"><input type="number" min="0" step="any" data-o="${o.id}" data-t="bad" value="${d&&d.bad!=null?disp(d.bad):''}" placeholder="${S.unit}"></div>`}).join('');
+}
+
+$('#edsel').onchange=e=>{ed=e.target.value;$('#msg').textContent='';renderEditor()};
+$('#hchk').onchange=()=>$('#hbox').classList.toggle('hide',!$('#hchk').checked);
+$('#save').onclick=()=>{
+ const name=$('#fname').value.trim();const msg=$('#msg');
+ if(!name){msg.textContent=t('needName');return}
+ if(S.farms.some(f=>f.name.toLowerCase()===name.toLowerCase()&&String(f.id)!==String(ed))){msg.textContent=t('dup');return}
+ let f=ed?farm(ed):null;if(!f){f={id:S.nid++,name};S.farms.push(f);ed=String(f.id)}
+ f.name=name;
+ const hn=$('#hname').value.trim(),hd=parseFloat($('#hdist').value);
+ f.harbour=$('#hchk').checked&&(hn||hd>0)?{name:hn,nm:isNaN(hd)?0:fromDisp(hd)}:null;
+ document.querySelectorAll('#drows input').forEach(i=>{const k=key(f.id,+i.dataset.o),v=parseFloat(i.value);
+  const d=S.dist[k]||(S.dist[k]={fast:null,bad:null});d[i.dataset.t]=isNaN(v)?null:fromDisp(v);
+  if(d.fast==null&&d.bad==null)delete S.dist[k]});
+ refresh();renderEditor();$('#msg').textContent=t('saved');
+};
+$('#del').onclick=()=>{if(!ed||!confirm(t('confirmDel')))return;const id=+ed;S.farms=S.farms.filter(f=>f.id!==id);for(const k of Object.keys(S.dist)){const[a,b]=k.split('-').map(Number);if(a===id||b===id)delete S.dist[k]}ed='';refresh();renderEditor()};
+
+function refresh(){const f=$('#from').value,to=$('#to').value;opts($('#from'),f);opts($('#to'),to);
+ if(S.farms.length>1&&(!$('#to').value||$('#to').value===$('#from').value))$('#to').value=S.farms.find(x=>x.id!==+$('#from').value).id;
+ $('#speed').value=S.speed;$('#margin').value=S.margin;$('#unit').value=S.unit;
+ $('#tfast').classList.toggle('on',type==='fast');$('#tbad').classList.toggle('on',type==='bad');
+ compute();matrix();save()}
+$('#from').onchange=$('#to').onchange=compute;
+$('#swap').onclick=()=>{const a=$('#from').value;$('#from').value=$('#to').value;$('#to').value=a;compute()};
+$('#tfast').onclick=()=>{type='fast';refresh()};$('#tbad').onclick=()=>{type='bad';refresh()};
+$('#speed').oninput=e=>{S.speed=parseFloat(e.target.value)||0;save();compute()};
+$('#margin').oninput=e=>{S.margin=parseFloat(e.target.value)||0;save();compute()};
+$('#unit').onchange=e=>{S.unit=e.target.value;refresh();renderEditor()};
+$('#exp').onclick=()=>{$('#json').value=JSON.stringify(S)};
+$('#imp').onclick=()=>{try{const o=JSON.parse($('#json').value);if(!Array.isArray(o.farms)||typeof o.dist!=='object')throw 0;S=Object.assign(S,o);ed='';refresh();renderEditor()}catch(e){alert(t('badjson'))}};
+$('#clr').onclick=()=>{if(confirm(t('confirmClr'))){S.farms=[];S.dist={};S.nid=1;ed='';refresh();renderEditor()}};
+$('#lang').onclick=()=>{lang=lang==='en'?'no':'en';applyLang();refresh();renderEditor()};
+function applyLang(){document.documentElement.lang=lang;$('#lang').textContent=lang==='en'?'NO':'EN';document.querySelectorAll('[data-i]').forEach(n=>n.textContent=t(n.dataset.i));document.querySelectorAll('[data-ph]').forEach(n=>n.placeholder=t(n.dataset.ph))}
+load();applyLang();refresh();renderEditor();
+</script></body></html>
