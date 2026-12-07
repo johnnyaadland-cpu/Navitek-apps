@@ -5,7 +5,7 @@ A collection of small web apps built for daily work on a net-cleaning boat at fi
 ## Apps
 
 ### Overtime Calculator
-Calculates overtime hours based on the day's start and end times, with normal working hours as the baseline.
+Calculates overtime based on the figures from the salary table (pay rates and supplements), so the result matches what is expected on the payslip.
 
 ### Net Cleaning Predictor (Net Day Planner)
 Estimates the most likely number of nets (rings) cleaned in a day. Takes into account sailing time, ring type and size, growth level (0–5), net condition, dark time, empty or loose nets, breaks, changeover between nets, and boat/equipment disinfection after each farm. Results are shown as number of nets and as square meters. Available in English and Norwegian.
