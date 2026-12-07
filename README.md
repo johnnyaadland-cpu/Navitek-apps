@@ -5,10 +5,8 @@ A collection of small web apps built for daily work on a net-cleaning boat at fi
 
 ## Apps
 
-### Overtime Calculator
-Calculates overtime based on the figures from the salary table (pay rates and supplements), so the result matches what is expected on the payslip.
-
 ### Net Cleaning Predictor (Net Day Planner)
+**Live app:** [Net Day Planner](https://johnnyaadland-cpu.github.io/Navitek-apps/net-clean/index.html)
 Estimates the most likely number of nets (rings) cleaned in a day. Takes into account sailing time, ring type and size, growth level (0–5), net condition, dark time, empty or loose nets, breaks, changeover between nets, and boat/equipment disinfection after each farm. Results are shown as number of nets and as square meters. Available in English and Norwegian.
 
 ### Farm Ring Cleaning Predictor
@@ -16,6 +14,9 @@ Predicts how many rings can be cleaned per week or month. Input is the farm name
 
 ### Farm Route Distances
 A list of sailing distances between farms, including "fastest" and "bad weather" routes and safe harbour options. Feeds sailing time into the planners above.
+
+### Overtime Calculator
+Calculates overtime based on the figures from the salary table (pay rates and supplements), so the result matches what is expected on the payslip.
 
 ## Getting started
 
