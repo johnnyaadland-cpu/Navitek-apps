@@ -7,6 +7,7 @@ A collection of small web apps built for daily work on a net-cleaning boat at fi
 
 ### Net Cleaning Predictor (Net Day Planner)
 **Live app:** [Net Day Planner](https://johnnyaadland-cpu.github.io/Navitek-apps/net-clean/index.html)
+
 Estimates the most likely number of nets (rings) cleaned in a day. Takes into account sailing time, ring type and size, growth level (0–5), net condition, dark time, empty or loose nets, breaks, changeover between nets, and boat/equipment disinfection after each farm. Results are shown as number of nets and as square meters. Available in English and Norwegian.
 
 ### Farm Ring Cleaning Predictor
