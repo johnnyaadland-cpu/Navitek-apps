@@ -2,7 +2,7 @@
 
 A small web app that calculates pay for days off worked, and compares overtime pay with the day rate. It replaces a spreadsheet and works well on phones and on desktop.
 
-**Open the app:** https://johnnyaadland-cpu.github.io/Navitek-apps/overtid/
+**Open the app:**  [Overtid](https://johnnyaadland-cpu.github.io/Navitek-apps/overtid/index.html)
 
 ## What it does
 
