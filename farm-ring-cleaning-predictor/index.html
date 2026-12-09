@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Farm list – ring predictor</title>
+<style>
+:root{--bg:#eef3f2;--surf:#fff;--ink:#12262d;--mute:#5d7279;--line:#cfdcda;--acc:#17696b;--accink:#fff;--warn:#b4531a;--off:#e3e9e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1e;--surf:#162830;--ink:#e6efee;--mute:#93a9ae;--line:#26414a;--acc:#4fb3b0;--accink:#08201f;--warn:#e69a62;--off:#1d333b}}
+:root[data-theme="dark"]{--bg:#0e1a1e;--surf:#162830;--ink:#e6efee;--mute:#93a9ae;--line:#26414a;--acc:#4fb3b0;--accink:#08201f;--warn:#e69a62;--off:#1d333b}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",Seravek,"Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:1.35rem;margin:6px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 12px;font-size:.92rem}
+nav{display:flex;gap:6px;margin:10px 0 14px;border-bottom:1px solid var(--line)}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:10px 4px;font:inherit;color:var(--mute);cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc);font-weight:650}
+button,select,input,textarea{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.btn{background:var(--acc);color:var(--accink);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.del{background:none;color:var(--warn);border:1px solid var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--surf);border-radius:20px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.farm{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:0 0 8px;cursor:pointer}
+.farm.off{background:var(--off);color:var(--mute)}
+.farm b{display:block}.farm small{color:var(--mute)}
+.tag{font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap;height:fit-content}
+.form{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px;margin:8px 0}
+.form label{display:block;font-size:.88rem;color:var(--mute);margin:10px 0 3px}
+.form input,.form select,.form textarea,.dist input,select.w{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ring{display:grid;grid-template-columns:1fr 76px 74px 40px;gap:6px;margin:5px 0}
+.dist{display:grid;grid-template-columns:1fr 62px 78px 78px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.dist.h{color:var(--mute);font-size:.8rem}.dist input{padding:6px;text-align:right}
+.dist input.bad{border-color:var(--warn)}
+.note{color:var(--mute);font-size:.88rem}
+.tb{width:100%;border-collapse:collapse;font-size:.9rem;margin:6px 0 12px}.tb th,.tb td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}.tb td.r,.tb th.r{text-align:right}
+details{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0}details input,details select{width:84px;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.jb{display:grid;grid-template-columns:1fr 80px 40px;gap:6px;margin:6px 0}.jb input,.jb select{padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--surf)}.sr{display:flex;justify-content:space-between;gap:8px;margin:5px 0;align-items:center}.warnt{color:var(--warn)}
+textarea.bk{width:100%;min-height:200px;font:12px/1.3 ui-monospace,Menlo,monospace;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px}
+</style></head><body><main>
+<h1>Farm list</h1><p class="sub">PO2 · net cleaning ring predictor</p>
+<nav role="tablist"><button role="tab" data-t="farms">Farms</button><button role="tab" data-t="dist">Distances</button><button role="tab" data-t="pr">Predict</button><button role="tab" data-t="bk">Backup</button></nav>
+<div id="v"></div></main>
+<script>
+const OWN={E:'Eidesvik Laks',M:'Mowi Sør',G:'Grieg Seafood Rogaland'};
+const SEED=[['Nautvik','E',59.1835,5.9492,1],['Smal Skar','E',59.2051,5.9661,1],['Kunes','E',59.2114,5.9532,1],['Kjeringå','E',59.192,5.87,1],
+['Halsavika','M',59.3923,5.8833,1],['Lindvik','M',59.4741,5.9764,1],['Smedholmen','M',59.3446,5.8946,1],['Hettaneset','M',59.4592,5.8529,1],['Herøy','M',59.4663,6.0258,1],['Ringja','M',59.4066,5.8639,1],
+['Bastli','M',59.2694,6.1931,0],['Kjeahola','M',59.2933,6.0729,0],['Langavika','M',59.2308,6.0045,0],['Djupevik','M',59.1474,5.8638,0],['Kobbavika','M',null,null,0],['Fosså','M',null,null,0],
+['Hestholmen Ø','G',59.058,5.4459,1],['Tollaksholmen','G',59.252,5.3895,1],['Låderskjera','G',59.195,5.4786,1],['Rennaren','G',59.1325,5.7219,1],['Store Teistholmen Ø','G',58.9778,5.867,1],['Nordeimsøyna','G',59.2895,5.8115,1],['Dyrholmen','G',59.2855,5.8583,1],['Hundaneset','G',59.3087,6.1655,1],['Kilaneset','G',59.3133,6.2672,1],['Dale II','G',59.0821,5.7105,0]];
+const RT=['Round 90','Round 120','Round 160','Round 200','Square 25x25','Square 25x50','Octagon (≈ round 120)'];
+const KEY='ringpred.v1';let S,tab='farms',flt='all',showOff=false,edit=null,from=null,mode='fast',confirmReset=false;
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const blank=(n,o,la,lo,a,i)=>({id:'f'+i,name:n,owner:o,lat:la,lon:lo,active:!!a,rings:[],growth:'',curr:'',moon:50,wind:'',cond:'',harbour:'',hdist:'',contact:'',notes:''});
+const seed=()=>({farms:SEED.map((r,i)=>blank(...r,i)),dist:{fast:{},bad:{}},set:defSet(),jobs:[]});
+function load(){try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}S=S||seed();S.set=Object.assign(defSet(),S.set||{});if(!S.set.v){S.set.spd=7;S.set.wk=true;S.set.v=1}S.jobs=S.jobs||[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const K=(a,b)=>[a,b].sort().join('|');
+function nm(a,b){if(a.lat==null||b.lat==null)return null;const r=Math.PI/180,x=(b.lon-a.lon)*r*Math.cos((a.lat+b.lat)*r/2),y=(b.lat-a.lat)*r;return Math.hypot(x,y)*3440.065}
+const act=()=>S.farms.filter(f=>f.active).sort((a,b)=>a.name.localeCompare(b.name,'nb'));
+function render(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+ const v=document.getElementById('v');v.innerHTML=tab==='farms'?(edit?formH():listH()):tab==='dist'?distH():tab==='pr'?prH():bkH();}
+function listH(){const fs=S.farms.filter(f=>(flt==='all'||f.owner===flt)&&(showOff||f.active)).sort((a,b)=>a.name.localeCompare(b.name,'nb'));
+ const n=S.farms.filter(f=>f.active).length;
+ return `<p class="note">${n} active, ${S.farms.length-n} inactive</p><div class="row">${['all','E','M','G'].map(k=>`<button class="chip" aria-pressed="${flt===k}" data-flt="${k}">${k==='all'?'All owners':OWN[k]}</button>`).join('')}</div>
+ <div class="row"><label><input type="checkbox" id="so" ${showOff?'checked':''}> Show inactive</label><button class="btn" id="add" style="margin-left:auto">Add farm</button></div>
+ ${fs.map(f=>`<button class="farm ${f.active?'':'off'}" data-e="${f.id}"><span><b>${E(f.name)}</b><small>${OWN[f.owner]}${f.rings.length?' · '+f.rings.length+' rings':''}${f.lat==null?' · no position':''}</small></span><span class="tag">${f.active?(f.curr!==''?'current '+E(f.curr):'active'):'inactive'}</span></button>`).join('')||'<p class="note">No farms match this filter.</p>'}`}
+function formH(){const f=edit;const o=(a,v)=>a.map(x=>`<option ${String(x)===String(v)?'selected':''}>${E(x)}</option>`).join('');
+ return `<div class="form"><h2 style="margin:0 0 4px;font-size:1.1rem">${f._new?'New farm':E(f.name)}</h2>
+ <label>Name</label><input id="n" value="${E(f.name)}">
+ <label>Owner</label><select id="o">${Object.entries(OWN).map(([k,v])=>`<option value="${k}" ${f.owner===k?'selected':''}>${v}</option>`).join('')}</select>
+ <label><input type="checkbox" id="a" style="width:auto" ${f.active?'checked':''}> Active (included in predictions)</label>
+ <div class="g2"><div><label>Latitude</label><input id="la" inputmode="decimal" value="${f.lat??''}"></div><div><label>Longitude</label><input id="lo" inputmode="decimal" value="${f.lon??''}"></div></div>
+ <label>Rings (type and total net depth in m)</label><div id="rg">${f.rings.map(ringH).join('')}</div><button class="btn ghost" id="ar" type="button">Add ring</button>
+ <div class="g2"><div><label>Growth now (0–5)</label><select id="gr"><option value=""></option>${o([0,1,2,3,4,5],f.growth)}</select></div>
+ <div><label>Net condition</label><select id="co"><option value=""></option>${o(['Tight/good','Not very tight','Loose','Very loose'],f.cond)}</select></div>
+ <div><label>Current-prone (0–3)</label><select id="cu"><option value=""></option>${o([0,1,2,3],f.curr)}</select></div>
+ <div><label>Moon share of current (%)</label><input id="mo" inputmode="numeric" value="${E(f.moon)}"></div></div>
+ <label>Wind directions that make current worse</label><input id="wi" value="${E(f.wind)}">
+ <div class="g2"><div><label>Safe harbour</label><input id="ha" value="${E(f.harbour)}"></div><div><label>Distance to harbour (nm)</label><input id="hd" inputmode="decimal" value="${E(f.hdist)}"></div></div>
+ <label>Contact person</label><input id="ct" value="${E(f.contact)}">
+ <label>Notes</label><textarea id="nt" rows="3">${E(f.notes)}</textarea>
+ <div class="row" style="margin-top:14px"><button class="btn" id="sv">Save</button><button class="btn ghost" id="cx">Cancel</button>${f._new?'':'<button class="btn del" id="dl" style="margin-left:auto">Delete</button>'}</div></div>`}
+const ringH=(r,i)=>`<div class="ring"><select data-r="t${i}">${RT.map(t=>`<option ${t===r.t?'selected':''}>${t}</option>`).join('')}</select><input data-r="d${i}" inputmode="numeric" placeholder="m" value="${E(r.d)}"><label style="margin:0;display:flex;align-items:center;gap:4px"><input type="checkbox" ${r.e?'checked':''} style="width:auto"> Empty</label><button class="btn ghost" data-rm="${i}" type="button" aria-label="Remove ring">✕</button></div>`;
+function distH(){const A=act();if(!from||!A.find(f=>f.id===from))from=A[0]?.id;const me=A.find(f=>f.id===from);
+ const others=A.filter(f=>f.id!==from);const tot=A.length*(A.length-1)/2;const done=m=>Object.keys(S.dist[m]).filter(k=>k.split('|').every(id=>A.find(f=>f.id===id))&&S.dist[m][k]!=='').length;
+ return `<p class="note">Sailable distance in nautical miles (nm). Values are saved both ways. Entered: fastest ${done('fast')} of ${tot}, bad weather ${done('bad')} of ${tot}. The straight-line column is a check: a sailing distance below it is marked orange.</p>
+ <div class="row"><select class="w" id="fr">${A.map(f=>`<option value="${f.id}" ${f.id===from?'selected':''}>From ${E(f.name)}</option>`).join('')}</select></div>
+ <div class="dist h"><span>To</span><span>Line</span><span>Fastest</span><span>Bad weather</span></div>
+ ${others.map(t=>{const s=nm(me,t),kk=K(from,t.id);const cell=m=>{const v=S.dist[m][kk]??'';const bad=v!==''&&s!=null&&+v<s-.05;return `<input data-d="${m}|${t.id}" inputmode="decimal" class="${bad?'bad':''}" value="${E(v)}" aria-label="${m==='fast'?'Fastest':'Bad weather'} to ${E(t.name)}">`};
+ return `<div class="dist"><span>${E(t.name)}</span><span class="note">${s==null?'–':s.toFixed(1)}</span>${cell('fast')}${cell('bad')}</div>`}).join('')}`}
+function bkH(){return `<p class="note">Data is saved in this browser on this device. To move it to another phone or keep a backup, copy the text below and paste it there with Import.</p>
+ <textarea class="bk" id="bk" spellcheck="false"></textarea><div class="row"><button class="btn" id="ex">Export</button><button class="btn ghost" id="im">Import</button><button class="btn del" id="rs" style="margin-left:auto">${confirmReset?'Tap again to reset':'Reset to start list'}</button></div><p class="note" id="bm"></p>`}
+document.addEventListener('click',e=>{const t=e.target.closest('button,input');if(!t)return;const d=t.dataset;
+ if(d.t){tab=d.t;edit=null;confirmReset=false;return render()}
+ if(d.flt){flt=d.flt;return render()}
+ if(t.id==='so'){showOff=t.checked;return render()}
+ if(t.id==='add'){edit={...blank('', 'M',null,null,1,Date.now()),_new:true};return render()}
+ if(d.e){edit=JSON.parse(JSON.stringify(S.farms.find(f=>f.id===d.e)));return render()}
+ if(t.id==='cx'){edit=null;return render()}
+ if(t.id==='ar'){grab();edit.rings.push({t:RT[3],d:''});return render()}
+ if(d.rm!==undefined){grab();edit.rings.splice(+d.rm,1);return render()}
+ if(t.id==='sv'){grab();if(!edit.name.trim()){alert('Enter a farm name.');return}const f=edit;delete f._new;const i=S.farms.findIndex(x=>x.id===f.id);i<0?S.farms.push(f):S.farms[i]=f;save();edit=null;return render()}
+ if(t.id==='dl'){if(!confirmReset){confirmReset=true;t.textContent='Tap again to delete';return}S.farms=S.farms.filter(x=>x.id!==edit.id);save();edit=null;confirmReset=false;return render()}
+ if(t.id==='ex'){const b=document.getElementById('bk');b.value=JSON.stringify(S);b.select();try{navigator.clipboard.writeText(b.value);document.getElementById('bm').textContent='Exported and copied.'}catch(x){document.getElementById('bm').textContent='Exported. Copy the text manually.'}}
+ if(t.id==='im'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o.farms||!o.dist)throw 0;S=o;S.set=Object.assign(defSet(),o.set||{});S.jobs=o.jobs||[];save();document.getElementById('bm').textContent='Imported '+S.farms.length+' farms.'}catch(x){document.getElementById('bm').textContent='Could not read this text. Paste a full export.'}}
+ if(t.id==='rs'){if(!confirmReset){confirmReset=true;t.textContent='Tap again to reset';return}S=seed();save();confirmReset=false;render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='fr'){from=t.value;render()}
+ if(t.dataset.d){const[m,id]=t.dataset.d.split('|');const k=K(from,id);const v=t.value.replace(',','.').trim();if(v==='')delete S.dist[m][k];else if(!isNaN(+v))S.dist[m][k]=v;save();render()}});
+function grab(){const g=id=>document.getElementById(id).value,f=edit;f.name=g('n');f.owner=g('o');f.active=document.getElementById('a').checked;
+ const num=s=>{s=s.replace(',','.').trim();return s===''||isNaN(+s)?null:+s};f.lat=num(g('la'));f.lon=num(g('lo'));
+ f.rings=[...document.querySelectorAll('#rg .ring')].map((r,i)=>({t:r.querySelector('select').value,d:r.querySelector('input').value,e:r.querySelector('input[type=checkbox]').checked}));
+ f.growth=g('gr');f.cond=g('co');f.curr=g('cu');f.moon=g('mo');f.wind=g('wi');f.harbour=g('ha');f.hdist=g('hd');f.contact=g('ct');f.notes=g('nt')}
+function defSet(){return{spd:7,crew:2,wk:true,co:22,prep:30,dis:60,hyg:true,loss:20,sev:40,cs:50,thr:85,start:new Date().toISOString().slice(0,10),days:7,bt:[45,60,80,90,45,65,60],gm:[1,1,1,1.2,1.45,1.8]}}
+function sunrise(d,la,lo,e){const N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),r=Math.PI/180,de=23.45*Math.sin(2*Math.PI*(284+N)/365)*r,B=2*Math.PI*(N-81)/364,eq=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),c=(Math.cos(90.833*r)-Math.sin(la*r)*Math.sin(de))/(Math.cos(la*r)*Math.cos(de));if(c>=1)return e?0:1440;if(c<=-1)return e?1440:0;return 720-4*lo-eq-d.getTimezoneOffset()+(e?4:-4)*Math.acos(c)/r}
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0');
+function sim(sv,lp){const s=S.set,miss={n:0};const q=S.jobs.map(j=>({f:S.farms.find(x=>x.id===j.farm),n:+j.n||0,done:0})).filter(j=>j.f&&j.n>0);
+ const gr=f=>f.growth===''?2:+f.growth;
+ const rr=(f,i)=>f.rings.length?f.rings[i%f.rings.length]:{t:RT[3],d:''};const ring=(f,i)=>{const r=rr(f,i),k=RT.indexOf(r.t);return s.bt[k<0?3:k]*s.gm[gr(f)]*(+r.d>40?1.2:1)};
+ const dm=(a,b)=>{const k=K(a.id,b.id);let v=sv>.6&&S.dist.bad[k]?S.dist.bad[k]:S.dist.fast[k];if(v==null||v===''){miss.n++;const e=nm(a,b);v=e==null?5:e*1.3}return +v/s.spd*60};
+ const dis=f=>s.dis*(1+2*gr(f)/5)+(s.hyg?120:0);
+ const days=[];let pend=0,cur=null,tot=0;const d0=new Date(s.start+'T12:00:00');
+ for(let i=0;i<s.days;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);const wd=d.getDay(),row={d,txt:'',n:0,end:''};days.push(row);
+  if(!q.some(j=>j.done<j.n)){row.txt='Queue finished';continue}
+  if(!s.wk&&(wd===0||wd===6)){row.txt='Weekend';continue}
+  if(Math.floor((i+1)*lp)>Math.floor(i*lp)){row.txt='Lost to weather';continue}
+  const age=((d-Date.UTC(2000,0,6,18,14))/864e5)%29.530588,mi=(1+Math.cos(4*Math.PI*(age-1.5)/29.530588))/2;
+  const ix=f=>{const c=(+f.curr||0)/3,m=(f.moon===''?50:+f.moon)/100;return Math.min(1,c*Math.min(1,m*mi+(1-m)*sv+.3*mi*sv))};
+  let t=420,pd=pend,took=0,first=true;const fm=[];pend=0;
+  for(;;){const j=q.find(j=>j.done<j.n&&ix(j.f)<s.thr/100);if(!j)break;
+   const sail=cur&&cur!==j.f?dm(cur,j.f):0;let ct=Math.max(t+Math.max(sail,pd),rr(j.f,j.done).e?0:sunrise(d,j.f.lat??59.2,j.f.lon??5.9))+(first?s.prep/2:0);pd=0;first=false;let did=0;
+   while(j.done<j.n){const m=ring(j.f,j.done)*(1+s.cs/100*ix(j.f)),b=s.crew==2&&!took&&ct+m>=720?30:0;if((!rr(j.f,j.done).e&&ct+b>=sunrise(d,j.f.lat??59.2,j.f.lon??5.9,1))||ct+b+m+s.prep/2>1140)break;ct+=b+m+(j.done+1<j.n?s.co:0);if(b)took=1;j.done++;did++}
+   if(!did)break;fm.push(j.f.name+' ×'+did);row.n+=did;t=ct;cur=j.f;if(j.done<j.n)break;pd=dis(j.f)}
+  pend=pd;tot+=row.n;row.txt=fm.join(', ')||(q.some(j=>j.done<j.n)?'Current too strong':'');row.end=fm.length?hm(t+s.prep/2):''}
+ return{days,tot,left:q.reduce((a,j)=>a+j.n-j.done,0),miss:miss.n}}
+function prH(){const s=S.set,A=act();const sel=(k,v,o)=>`<select data-s="${k}">${o.map(x=>`<option value="${x[0]}" ${String(x[0])===String(v)?'selected':''}>${x[1]}</option>`).join('')}</select>`;
+ const inp=(k,l,u)=>`<div class="sr"><span>${l}</span><span><input data-s="${k}" inputmode="decimal" value="${E(s[k])}"> ${u||''}</span></div>`;
+ const rs=[['Best case',sim(0,0)],['Likely',sim(s.sev/100,s.loss/100)],['Worst case',sim(1,Math.min(1,2*s.loss/100))]];
+ const L=rs[1][1],w=n=>(n*7/s.days).toFixed(1);
+ return `<p class="note">Choose which farms and how many rings you want to clean, in order. The prediction shows how many of them fit in the period.</p>
+ ${S.jobs.map((j,i)=>`<div class="jb"><select data-jf="${i}">${A.map(f=>`<option value="${f.id}" ${f.id===j.farm?'selected':''}>${E(f.name)}</option>`).join('')}</select><input data-jn="${i}" inputmode="numeric" value="${E(j.n)}" aria-label="Rings"><button class="btn ghost" data-jr="${i}" aria-label="Remove">✕</button></div>`).join('')}
+ <div class="row"><button class="btn" id="aj">Add farm to queue</button></div>
+ <div class="row"><label>Start <input type="date" data-s="start" value="${s.start}"></label>${sel('days',s.days,[[7,'1 week'],[14,'2 weeks'],[30,'1 month']])}</div>
+ <details><summary>Settings</summary>${inp('spd','Boat speed','knots')}${inp('co','Changeover between rings','min')}${inp('prep','Setup and packing, whole day','min')}${inp('dis','Disinfection, minimum','min')}${inp('loss','Days lost to weather','%')}${inp('sev','Average wind/weather severity','%')}${inp('cs','Current slowdown at maximum','%')}${inp('thr','Current level where cleaning stops','%')}
+ <div class="sr"><span>Crew of 2 (30 min break)</span><input type="checkbox" data-s="crew" style="width:auto" ${s.crew==2?'checked':''}></div><div class="sr"><span>Hygiene control (+2 h)</span><input type="checkbox" data-s="hyg" style="width:auto" ${s.hyg?'checked':''}></div><div class="sr"><span>Work weekends</span><input type="checkbox" data-s="wk" style="width:auto" ${s.wk?'checked':''}></div>
+ <p class="note">Minutes per ring at growth 0–2</p>${RT.map((t,i)=>`<div class="sr"><span>${t}</span><input data-bt="${i}" inputmode="numeric" value="${s.bt[i]}"></div>`).join('')}
+ <p class="note">Time multiplier per growth category</p>${s.gm.map((g,i)=>`<div class="sr"><span>Growth ${i}</span><input data-gm="${i}" inputmode="decimal" value="${g}"></div>`).join('')}</details>
+ ${!S.jobs.length?'<p class="note">Add a farm to the queue to see the prediction.</p>':`<table class="tb"><tr><th></th><th class="r">Rings in period</th><th class="r">Per week</th><th class="r">Not done</th></tr>${rs.map(([n,r])=>`<tr><td>${n}</td><td class="r">${r.tot}</td><td class="r">${w(r.tot)}</td><td class="r">${r.left}</td></tr>`).join('')}</table>
+ <p class="note">Per-week figures are only a capacity estimate if some rings are left over; if all are done, add more to the queue.${rs.some(r=>r[1].miss)?' <span class="warnt">Some distances are missing, so straight-line × 1.3 was used.</span>':''}</p>
+ <h2 style="font-size:1.05rem">Day by day, likely case</h2><table class="tb">${L.days.map(r=>`<tr><td>${r.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${E(r.txt)}</td><td class="r">${r.n||''}</td><td class="r">${r.end}</td></tr>`).join('')}</table>`}`}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='aj'&&act()[0]){S.jobs.push({farm:act()[0].id,n:1});save();render()}if(t.dataset.jr!==undefined){S.jobs.splice(+t.dataset.jr,1);save();render()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset,s=S.set,v=t.value.replace(',','.');let c=1;
+ if(d.s){s[d.s]=t.type==='checkbox'?(d.s==='crew'?(t.checked?2:3):t.checked):t.type==='date'||d.s==='days'?(d.s==='days'?+v:v):(+v||0)}else if(d.jf)S.jobs[d.jf].farm=v;else if(d.jn)S.jobs[d.jn].n=Math.max(0,+v||0);else if(d.bt)s.bt[d.bt]=+v||0;else if(d.gm)s.gm[d.gm]=+v||1;else c=0;
+ if(c){save();render()}});
+load();render();
+</script></body></html>
