@@ -11,12 +11,14 @@ A collection of small web apps built for daily work on a net-cleaning boat at fi
 Estimates the most likely number of nets (rings) cleaned in a day. Takes into account sailing time, ring type and size, growth level (0–5), net condition, dark time, empty or loose nets, breaks, changeover between nets, and boat/equipment disinfection after each farm. Results are shown as number of nets and as square meters. Available in English and Norwegian.
 
 ### Farm Ring Cleaning Predictor
+**Live app:** [Farm Ring Cleaning Predictor](https://johnnyaadland-cpu.github.io/Navitek-apps/farm-ring-cleaning-predictor/index.html)
+
 Predicts how many rings can be cleaned per week or month. Input is the farm name and the number of rings. It uses the Net Day Planner together with a maintained farm database (ring sizes, expected growth, current risk, active/inactive status) and takes lunar periods into account.
 
 ### Farm Route Distances
-A list of sailing distances between farms, including "fastest" and "bad weather" routes and safe harbour options. Feeds sailing time into the planners above.
-
 **Live app:** [Farm Route Distances](https://johnnyaadland-cpu.github.io/Navitek-apps/farm-route-distances/Farm%20Route%20Distances.html)
+
+A list of sailing distances between farms, including "fastest" and "bad weather" routes and safe harbour options. Feeds sailing time into the planners above.
 
 ### Overtime Calculator
 **Open the app:** [Overtid](https://johnnyaadland-cpu.github.io/Navitek-apps/overtid/index.html)
