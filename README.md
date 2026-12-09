@@ -16,6 +16,8 @@ Predicts how many rings can be cleaned per week or month. Input is the farm name
 ### Farm Route Distances
 A list of sailing distances between farms, including "fastest" and "bad weather" routes and safe harbour options. Feeds sailing time into the planners above.
 
+**Live app:** [Farm Route Distances](https://johnnyaadland-cpu.github.io/Navitek-apps/farm-route-distances/Farm%20Route%20Distances.html)
+
 ### Overtime Calculator
 **Open the app:** [Overtid](https://johnnyaadland-cpu.github.io/Navitek-apps/overtid/index.html)
 
